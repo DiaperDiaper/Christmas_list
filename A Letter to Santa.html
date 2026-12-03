@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A Letter to Santa</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Caveat:wght@500;700&display=swap">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg1:#a3202b; --bg2:#6e1219; --ink:#3a2a22; --paper:#fffaf0; --line:#e6d9c3;
+  --accent:#1f6b3a; --accent-ink:#fff; --gold:#e0a82e; --muted:#7a6a5c;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg1:#2a0b10; --bg2:#12060a; --gold:#f0c24a; color-scheme:dark;}
+}
+:root[data-theme="dark"]{--bg1:#2a0b10; --bg2:#12060a; --gold:#f0c24a; color-scheme:dark;}
+html{scroll-padding-top:env(safe-area-inset-top,0px);}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0; min-height:100vh; color:#fff;
+  font-family:"Caveat","Segoe Script","Comic Sans MS",cursive; font-size:20px;
+  background:radial-gradient(ellipse at top,var(--bg1),var(--bg2)) fixed var(--bg2);
+}
+.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.snow i{position:absolute;top:-10px;color:#fff;opacity:.8;animation:fall linear infinite;font-style:normal}
+@keyframes fall{to{transform:translateY(110vh) translateX(30px)}}
+@media (prefers-reduced-motion:reduce){.snow{display:none}}
+main{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:24px 16px 48px}
+h1{font-family:"Mountains of Christmas",Georgia,serif;font-size:clamp(2.2rem,8vw,3.4rem);text-align:center;margin:8px 0 4px;color:var(--gold);text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.sub{text-align:center;margin:0 0 20px;opacity:.9}
+.paper{
+  background:var(--paper); color:var(--ink); border-radius:6px; padding:28px 22px;
+  box-shadow:0 10px 30px rgba(0,0,0,.4);
+  background-image:repeating-linear-gradient(transparent,transparent 35px,var(--line) 36px);
+  background-position:0 20px;
+}
+label{display:block;font-weight:700;margin:14px 0 4px;color:var(--accent)}
+input,textarea{
+  width:100%; font:inherit; color:var(--ink); background:rgba(255,255,255,.7);
+  border:2px dashed var(--line); border-radius:8px; padding:8px 12px;
+}
+input:focus,textarea:focus{outline:none;border-color:var(--accent);border-style:solid}
+textarea{min-height:130px;resize:vertical;line-height:1.5}
+.dear{font-size:1.6rem;margin:0 0 4px;font-weight:700}
+.row{display:flex;gap:8px}
+.row input{flex:1}
+button{
+  font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:999px;
+  padding:10px 20px;background:var(--accent);color:var(--accent-ink);
+}
+button.alt{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+button:hover{filter:brightness(1.1)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+ul.wishes{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.wishes li{background:#fff;border:2px solid var(--gold);border-radius:999px;padding:2px 6px 2px 14px;display:flex;align-items:center;gap:6px}
+.wishes button{padding:0 8px;background:none;color:var(--muted);font-size:1.2rem}
+.send{display:flex;justify-content:center;margin-top:22px}
+.send button{font-size:1.4rem;padding:12px 32px;background:#b3202b}
+.hidden{display:none}
+.final{white-space:pre-wrap;line-height:1.8;font-size:1.3rem}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px}
+.note{text-align:center;font-size:.9rem;opacity:.85;margin-top:16px;font-family:system-ui,sans-serif}
+.toast{text-align:center;color:var(--accent);min-height:1.5em;margin-top:8px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<main>
+  <h1>Dear Santa&hellip;</h1>
+  <p class="sub">Write your letter to the North Pole &#127877;</p>
+
+  <section class="paper" id="write">
+    <label for="name">Your name</label>
+    <input id="name" placeholder="e.g. Aunty Sarah" autocomplete="name">
+
+    <label for="age">Your age (or just how young you feel!)</label>
+    <input id="age" placeholder="e.g. 7, or 70 going on 7">
+
+    <p class="dear" style="margin-top:22px">Dear Santa,</p>
+    <label for="msg">Your message</label>
+    <textarea id="msg" placeholder="I have been very good this year because&hellip;"></textarea>
+
+    <label for="wish">My wish list</label>
+    <div class="row">
+      <input id="wish" placeholder="Add a gift and press Enter">
+      <button type="button" class="alt" id="add">Add</button>
+    </div>
+    <ul class="wishes" id="wishes"></ul>
+
+    <label for="treat">Treats I&rsquo;ll leave out for you &amp; the reindeer</label>
+    <input id="treat" placeholder="Milk, cookies, carrots&hellip;">
+
+    <div class="send"><button type="button" id="seal">&#128140; Seal my letter</button></div>
+  </section>
+
+  <section class="paper hidden" id="done">
+    <div class="final" id="final"></div>
+    <div class="actions">
+      <button type="button" id="copy">&#128203; Copy letter</button>
+      <button type="button" id="mail" class="alt">&#9993;&#65039; Email it</button>
+      <button type="button" id="edit" class="alt">&#9999;&#65039; Edit</button>
+      <button type="button" id="again" class="alt">&#10024; New letter</button>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+  </section>
+
+  <p class="note">Your letter stays on your device until you copy or email it.</p>
+</main>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var wishes=[], KEY="santa-letter-draft";
+
+  // snowflakes
+  var snow=$("snow");
+  for(var i=0;i<28;i++){
+    var s=document.createElement("i");
+    s.textContent="\u2744";
+    s.style.left=Math.random()*100+"%";
+    s.style.fontSize=(10+Math.random()*16)+"px";
+    s.style.animationDuration=(8+Math.random()*10)+"s";
+    s.style.animationDelay=(-Math.random()*15)+"s";
+    snow.appendChild(s);
+  }
+
+  function renderWishes(){
+    var ul=$("wishes"); ul.innerHTML="";
+    wishes.forEach(function(w,idx){
+      var li=document.createElement("li");
+      li.appendChild(document.createTextNode(w));
+      var b=document.createElement("button");
+      b.type="button"; b.textContent="\u00d7"; b.setAttribute("aria-label","Remove "+w);
+      b.onclick=function(){wishes.splice(idx,1);renderWishes();save();};
+      li.appendChild(b); ul.appendChild(li);
+    });
+  }
+  function addWish(){
+    var v=$("wish").value.trim();
+    if(v){wishes.push(v);$("wish").value="";renderWishes();save();}
+  }
+  $("add").onclick=addWish;
+  $("wish").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();addWish();}});
+
+  function save(){
+    try{localStorage.setItem(KEY,JSON.stringify({n:$("name").value,a:$("age").value,m:$("msg").value,t:$("treat").value,w:wishes}));}catch(e){}
+  }
+  function load(){
+    try{
+      var d=JSON.parse(localStorage.getItem(KEY)||"null"); if(!d)return;
+      $("name").value=d.n||""; $("age").value=d.a||""; $("msg").value=d.m||""; $("treat").value=d.t||"";
+      wishes=Array.isArray(d.w)?d.w:[]; renderWishes();
+    }catch(e){}
+  }
+  ["name","age","msg","treat"].forEach(function(id){$(id).addEventListener("input",save)});
+  load();
+
+  function build(){
+    var name=$("name").value.trim()||"A friend", age=$("age").value.trim(), msg=$("msg").value.trim();
+    var t="Dear Santa,\n\n";
+    t+=(msg||"I hope you and the reindeer are well!")+"\n\n";
+    if(wishes.length){t+="This year I would love:\n"+wishes.map(function(w){return "  \u2022 "+w}).join("\n")+"\n\n";}
+    var treat=$("treat").value.trim();
+    if(treat){t+="I\u2019ll leave out "+treat+" for you and the reindeer.\n\n";}
+    t+="Merry Christmas!\n\nLove,\n"+name+(age?" (age "+age+")":"");
+    return t;
+  }
+
+  var letter="";
+  $("seal").onclick=function(){
+    if(!$("msg").value.trim() && !wishes.length){
+      $("msg").focus(); $("msg").placeholder="Santa would love to hear something from you first \ud83c\udf85"; return;
+    }
+    letter=build(); $("final").textContent=letter;
+    $("write").classList.add("hidden"); $("done").classList.remove("hidden");
+    $("toast").textContent=""; window.scrollTo(0,0);
+  };
+  $("edit").onclick=function(){$("done").classList.add("hidden");$("write").classList.remove("hidden");};
+  $("again").onclick=function(){
+    $("name").value=$("age").value=$("msg").value=$("treat").value=""; wishes=[]; renderWishes(); save();
+    $("done").classList.add("hidden"); $("write").classList.remove("hidden");
+  };
+  function toast(m){$("toast").textContent=m;}
+  $("copy").onclick=function(){
+    function fallback(){
+      var ta=document.createElement("textarea"); ta.value=letter; document.body.appendChild(ta); ta.select();
+      try{document.execCommand("copy");toast("Letter copied! \ud83c\udf84");}catch(e){toast("Please select the text and copy it.");}
+      document.body.removeChild(ta);
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(letter).then(function(){toast("Letter copied! \ud83c\udf84")},fallback);
+    } else fallback();
+  };
+  $("mail").onclick=function(){
+    var url="mailto:?subject="+encodeURIComponent("My letter to Santa")+"&body="+encodeURIComponent(letter);
+    if(navigator.share){navigator.share({title:"My letter to Santa",text:letter}).catch(function(){});}
+    else{window.location.href=url;}
+  };
+})();
+</script>
+</body>
+</html>
